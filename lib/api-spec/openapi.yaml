@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Jharkhand Civic Accountability Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: reports
+    description: Civic issue reports and lifecycle tracking
+  - name: dashboard
+    description: Dashboard summaries and recent activity
+  - name: analytics
+    description: Accountability and transparency metrics
+  - name: responders
+    description: Available institutions and responders
 paths:
   /healthz:
     get:
@@ -24,6 +32,177 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /activity:
+    get:
+      operationId: getActivity
+      tags: [dashboard]
+      summary: Get recent activity
+      responses:
+        "200":
+          description: Recent status activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List civic issue reports
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: mine
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+    post:
+      operationId: createReport
+      tags: [reports]
+      summary: Submit a civic issue report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Created report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+  /reports/{id}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get a report with status history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Report detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+        "404":
+          description: Report not found
+    patch:
+      operationId: updateReport
+      tags: [reports]
+      summary: Update a report assignment or notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportUpdate"
+      responses:
+        "200":
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+  /reports/{id}/status:
+    post:
+      operationId: updateReportStatus
+      tags: [reports]
+      summary: Advance a report through its lifecycle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusUpdate"
+      responses:
+        "200":
+          description: Updated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+  /responders:
+    get:
+      operationId: listResponders
+      tags: [responders]
+      summary: List responder institutions
+      responses:
+        "200":
+          description: Responders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Responder"
+  /analytics:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Get transparency and accountability analytics
+      responses:
+        "200":
+          description: Analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +212,291 @@ components:
           type: string
       required:
         - status
+    ReportStatus:
+      type: string
+      enum: [Submitted, Under Review, Assigned, In Progress, Resolved, Escalated, Unresolved]
+    ReportCategory:
+      type: string
+      enum: [Education, Healthcare, Agriculture, Water, Sanitation, Environment, Public Services]
+    ReportSeverity:
+      type: string
+      enum: [Low, Medium, High, Critical]
+    Report:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          $ref: "#/components/schemas/ReportCategory"
+        severity:
+          $ref: "#/components/schemas/ReportSeverity"
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+        district:
+          type: string
+        location:
+          type: string
+        reporterName:
+          type: string
+        responderName:
+          type: ["string", "null"]
+        responderInstitution:
+          type: ["string", "null"]
+        submittedAt:
+          type: string
+        updatedAt:
+          type: string
+        dueAt:
+          type: string
+        isEscalated:
+          type: boolean
+        progressPercent:
+          type: number
+        attachmentCount:
+          type: number
+      required:
+        - id
+        - title
+        - description
+        - category
+        - severity
+        - status
+        - district
+        - location
+        - reporterName
+        - responderName
+        - responderInstitution
+        - submittedAt
+        - updatedAt
+        - dueAt
+        - isEscalated
+        - progressPercent
+        - attachmentCount
+    ReportDetail:
+      allOf:
+        - $ref: "#/components/schemas/Report"
+        - type: object
+          properties:
+            statusHistory:
+              type: array
+              items:
+                $ref: "#/components/schemas/StatusHistory"
+            notes:
+              type: array
+              items:
+                $ref: "#/components/schemas/ReportNote"
+          required: [statusHistory, notes]
+    ReportInput:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 3
+        description:
+          type: string
+          minLength: 10
+        category:
+          $ref: "#/components/schemas/ReportCategory"
+        severity:
+          $ref: "#/components/schemas/ReportSeverity"
+        district:
+          type: string
+        location:
+          type: string
+        attachmentCount:
+          type: number
+          minimum: 0
+      required: [title, description, category, severity, district, location]
+    ReportUpdate:
+      type: object
+      properties:
+        responderId:
+          type: ["string", "null"]
+        responderName:
+          type: ["string", "null"]
+        responderInstitution:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+    StatusUpdate:
+      type: object
+      properties:
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+        reason:
+          type: string
+        progressPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+      required: [status, reason]
+    StatusHistory:
+      type: object
+      properties:
+        id:
+          type: string
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+        changedBy:
+          type: string
+        changedByRole:
+          type: string
+        reason:
+          type: string
+        createdAt:
+          type: string
+      required: [id, status, changedBy, changedByRole, reason, createdAt]
+    ReportNote:
+      type: object
+      properties:
+        id:
+          type: string
+        author:
+          type: string
+        body:
+          type: string
+        createdAt:
+          type: string
+      required: [id, author, body, createdAt]
+    Responder:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        institution:
+          type: string
+        expertise:
+          type: string
+        openCases:
+          type: number
+        responseRate:
+          type: number
+      required: [id, name, institution, expertise, openCases, responseRate]
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: string
+        reportId:
+          type: string
+        reportTitle:
+          type: string
+        status:
+          $ref: "#/components/schemas/ReportStatus"
+        description:
+          type: string
+        actor:
+          type: string
+        createdAt:
+          type: string
+      required: [id, reportId, reportTitle, status, description, actor, createdAt]
+    DashboardSummary:
+      type: object
+      properties:
+        totalReports:
+          type: number
+        pendingReports:
+          type: number
+        inProgressReports:
+          type: number
+        resolvedReports:
+          type: number
+        escalatedReports:
+          type: number
+        averageResolutionDays:
+          type: number
+        resolutionRate:
+          type: number
+        categoryBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryMetric"
+        districtBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/DistrictMetric"
+      required:
+        - totalReports
+        - pendingReports
+        - inProgressReports
+        - resolvedReports
+        - escalatedReports
+        - averageResolutionDays
+        - resolutionRate
+        - categoryBreakdown
+        - districtBreakdown
+    CategoryMetric:
+      type: object
+      properties:
+        category:
+          type: string
+        total:
+          type: number
+        resolved:
+          type: number
+        averageDays:
+          type: number
+      required: [category, total, resolved, averageDays]
+    DistrictMetric:
+      type: object
+      properties:
+        district:
+          type: string
+        pending:
+          type: number
+        resolved:
+          type: number
+      required: [district, pending, resolved]
+    Analytics:
+      type: object
+      properties:
+        totalReports:
+          type: number
+        resolvedReports:
+          type: number
+        unresolvedBacklog:
+          type: number
+        escalationFrequency:
+          type: number
+        responderMetrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/ResponderMetric"
+        monthlyTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+      required: [totalReports, resolvedReports, unresolvedBacklog, escalationFrequency, responderMetrics, monthlyTrend]
+    ResponderMetric:
+      type: object
+      properties:
+        responder:
+          type: string
+        institution:
+          type: string
+        assigned:
+          type: number
+        resolved:
+          type: number
+        backlog:
+          type: number
+        responseRate:
+          type: number
+      required: [responder, institution, assigned, resolved, backlog, responseRate]
+    TrendPoint:
+      type: object
+      properties:
+        month:
+          type: string
+        submitted:
+          type: number
+        resolved:
+          type: number
+      required: [month, submitted, resolved]
 

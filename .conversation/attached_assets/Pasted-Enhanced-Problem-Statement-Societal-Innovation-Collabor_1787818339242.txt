@@ -1,0 +1,42 @@
+Enhanced Problem Statement — Societal Innovation Collaboration & Accountability Portal (Jharkhand)
+Description
+
+Communities across Jharkhand face persistent local challenges spanning education, healthcare, agriculture, water management, sanitation, environment, and public service delivery. While citizens are often first to identify these issues, no structured mechanism currently exists for submitting, tracking, and ensuring accountability for their resolution. Simultaneously, Higher Education Institutions and industry partners possess the expertise to solve these problems but lack visibility into which issues remain unaddressed and for how long.
+
+Beyond simply connecting citizens to solvers, the platform must guarantee accountability — every submitted problem should be traceable through its full lifecycle, tied to verified user accounts on both ends (the citizen who reported it and the institution/individual responsible for acting on it), and automatically escalated if it stalls without action.
+
+Core Enhancements to Build In
+
+1. Authentication & Role-Based Database
+
+User accounts for two (or more) roles: Citizen/Reporter and Responder (university coordinator, faculty, or designated official)
+Each account stores: identity, contact info, role, and — for responders — domain/department of expertise
+Every problem record is linked via foreign keys to (a) the citizen who posted it and (b) the responder/institution currently assigned to it
+
+2. Problem Lifecycle Tracking
+
+Every submission is stored with a persistent status field, not just a one-time entry:
+Submitted → Under Review → Assigned → In Progress → Resolved (plus Escalated / Unresolved as a branch state)
+A timestamped status-history log per problem (who changed the status, when, and why) so nothing is silently dropped
+Citizens can log in and see the live status of every problem they've personally reported
+
+3. Escalation Engine
+
+Each problem gets a response-time threshold based on its category/severity (e.g., 72 hours to acknowledge, X days to show progress)
+If no status update occurs within that window, the system automatically:
+Flags the problem as "Unaddressed"
+Re-routes/escalates it to a secondary responsible party (a higher-tier official, a different university with matching expertise, or an admin queue)
+Notifies the original responder and the escalation target
+This creates a built-in accountability loop so no problem quietly disappears into an inbox
+
+4. Transparency Layer
+
+Citizens can see not just their own problem's status but aggregate stats: how many problems in their district are pending vs. resolved, average resolution time by category
+Government/admin dashboard shows which institutions/responders have unresolved backlogs, enabling oversight
+Updated Expected Solution Components
+Authentication module: role-based login/signup (citizen vs. responder), session management, profile data
+Problem submission & tracking module: multimedia submission + persistent status pipeline + status-history log, all tied to the reporter's account
+Assignment & escalation module: AI-based domain routing (as before) + automatic timeout-based escalation logic
+Responder dashboard: queue of assigned problems, ability to update status, add notes/evidence of progress
+Citizen dashboard: "My Reports" view showing real-time status of every problem they've submitted, with escalation visibility
+Admin/government analytics module: backlog tracking, escalation frequency, responder accountability metrics

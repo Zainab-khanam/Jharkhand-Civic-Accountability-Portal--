@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Jharkhand Civic Accountability Portal"
+description = "A civic issue reporting and accountability platform for Jharkhand, connecting citizens with responders through traceable problem lifecycles, escalation workflows, and transparent analytics."
+version = "1.0.0"
+id = "artifacts/jharkhand-civic-portal"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25429
+
+[services.development]
+run = "pnpm --filter @workspace/jharkhand-civic-portal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/jharkhand-civic-portal", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/jharkhand-civic-portal/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25429"
+BASE_PATH = "/"
